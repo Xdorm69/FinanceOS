@@ -5,7 +5,7 @@ Source of truth for milestone status. Design rationale lives in `ARCHITECTURE.md
 | M | Goal | Status |
 |---|---|---|
 | M0a | Repo skeleton, tooling, CI, personal-data guard, money + redaction foundations | Done (pending push) |
-| M0b | First `BankParser` against a real redacted CSV sample | **Blocked: needs redacted sample** |
+| M0b | First `BankParser` (AU-format CSV) with balance-chain verification | Built on a 2-row real sample; **awaiting verification on the full real file** (`inspect_statement`) |
 | M1 | Immutable ingest + dedup + import batches | Not started |
 | M2 | Normalize + transaction typing | Not started |
 | M3 | Categorization rules + decisions + CLI review | Not started |

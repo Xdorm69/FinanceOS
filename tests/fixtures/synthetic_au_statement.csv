@@ -1,0 +1,17 @@
+ACCOUNT STATEMENT,,,,,,
+,,,,,,
+Name,Test User,,,Account Number,'0000,
+Customer ID,000,,,Account Type,Savings Account - Test,
+Customer Type,Individual - Full KYC,,,Branch,Test Branch,
+Address,"1 Test Street, Test Colony
+Test City - 000000, Test State - India",,,IFSC,TEST0000,
+,,,,Nominee,Test Nominee,
+Statement Date,28 Nov 2026,,,Opening Balance(INR),"2,696.66",
+Statement Period,01 Aug 2026 to 31 Oct 2026,,,Closing Balance(INR),"6,406.16",
+,,,,,,
+Transaction  Date,Value Date,Description/Narration, Cheque/ Reference No.,Debit (INR),Credit (INR),Balance (INR)
+01 Aug 2026,01 Aug 2026,UPI/CR/10001/TEST PAYER ONE/ICIC/000000001/UPI,REF000000000000000001,-,570.00,"3,266.66"
+01 Aug 2026,01 Aug 2026,UPI/CR/10002/TEST PAYER TWO/FDRL/000000002/UPI,REF000000000000000002,-,290.00,"3,556.66"
+02 Aug 2026,02 Aug 2026,UPI/DR/10003/TEST SHOP/HDFC/000000003/UPI,REF000000000000000003,150.50,-,"3,406.16"
+05 Aug 2026,05 Aug 2026,UPI/DR/10004/TEST CAFE/YESB/000000004/UPI,REF000000000000000004,"2,000.00",-,"1,406.16"
+10 Aug 2026,10 Aug 2026,MISC SYNTHETIC ENTRY,REF000000000000000005,-,"5,000.00","6,406.16"
