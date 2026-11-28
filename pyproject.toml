@@ -4,10 +4,17 @@ version = "0.0.1"
 description = "Personal finance and UPI expense tracker"
 requires-python = ">=3.12"
 # Runtime dependencies are added per milestone, not up front.
-# M0 needs only pydantic (typed boundaries). SQLAlchemy arrives with M1.
+#   M0: pydantic (typed boundaries)
+#   M1: sqlalchemy (storage), alembic (migrations), typer (CLI)
 dependencies = [
     "pydantic>=2.7",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "typer>=0.12",
 ]
+
+[project.scripts]
+finance = "finance_cli.main:app"
 
 [dependency-groups]
 dev = [
@@ -22,7 +29,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/finance_core"]
+packages = ["src/finance_core", "src/finance_cli"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -34,6 +41,10 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Typer's documented style puts typer.Option()/Argument() in parameter defaults.
+extend-immutable-calls = ["typer.Argument", "typer.Option"]
 
 [tool.mypy]
 strict = true

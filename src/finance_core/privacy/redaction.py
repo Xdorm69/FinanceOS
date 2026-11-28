@@ -51,4 +51,6 @@ def configure_logging(level: int = logging.INFO) -> None:
     """Set up root logging so that *every* handler redacts personal data."""
     logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     for handler in logging.getLogger().handlers:
-        handler.addFilter(RedactingFilter())
+        # Idempotent: calling this twice must not stack duplicate filters.
+        if not any(isinstance(f, RedactingFilter) for f in handler.filters):
+            handler.addFilter(RedactingFilter())

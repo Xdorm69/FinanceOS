@@ -63,10 +63,16 @@ lint:      uv run ruff check . && uv run ruff format --check .
 types:     uv run mypy
 guard:     python scripts/check_no_personal_data.py $(git ls-files)
 
+account:   uv run finance account add <label> --bank <bank>
+           uv run finance account list
+import:    uv run finance import <file> --account <label> [--dry-run]
+inspect:   uv run python -m finance_core.ingest.inspect_statement <file>   # privacy-safe summary
+
 # Planned (not built yet):
-# import:    finance import <file> --account <label> [--dry-run]
-# rebuild:   finance rebuild
+# rebuild:   finance rebuild   (arrives with M2, when derived tables exist)
 ```
+
+Data lives in `data/` (override with `FINANCE_DATA_DIR`): `finance.db` and `raw/<sha256>.csv`.
 
 ## Code conventions
 
