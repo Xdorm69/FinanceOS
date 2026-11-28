@@ -1,0 +1,78 @@
+# Seed rules that decide what a transaction IS (expense, refund, transfer, ...).
+#
+# How matching works: every rule whose `when` conditions ALL hold is a candidate;
+# the candidate with the highest `priority` wins. Missing conditions match
+# anything. `confidence` below 0.7 sends the transaction to the review queue.
+#
+# Honesty notes (read before trusting a rule):
+#   * "own-account-transfer" depends on YOU marking payees as your own accounts
+#     (`finance counterparty mark-self`). Nothing is guessed.
+#   * "atm-cash-withdrawal" and the two keyword rules use narration patterns that
+#     are ASSUMED, not yet seen in your real statement. They are deliberately
+#     low-confidence (keywords) until checked against real data.
+#   * The two default rules are the only place the system "guesses". Debits
+#     default to expense at the review threshold; credits default to unknown,
+#     because a credit could be allowance, a refund, or a transfer from yourself.
+
+[[rule]]
+id = "own-account-transfer"
+priority = 100
+[rule.when]
+counterparty_is_self = true
+[rule.then]
+txn_type = "own_transfer"
+confidence = 0.95
+reason = "the other party is marked as one of your own accounts"
+
+[[rule]]
+id = "atm-cash-withdrawal"
+priority = 90
+[rule.when]
+channel = "atm"
+direction = "debit"
+[rule.then]
+txn_type = "cash_withdrawal"
+confidence = 0.9
+reason = "ATM debit; cash leaves the bank but is not spending until you spend it"
+
+[[rule]]
+id = "reversal-keyword"
+priority = 80
+[rule.when]
+direction = "credit"
+description_regex = "(?i)\\b(REVERSAL|REVERSED|FAILED)\\b"
+[rule.then]
+txn_type = "reversal"
+confidence = 0.6
+reason = "credit whose text mentions a reversal or failure (keyword match, unverified)"
+
+[[rule]]
+id = "refund-keyword"
+priority = 70
+[rule.when]
+direction = "credit"
+description_regex = "(?i)\\bREFUND\\b"
+[rule.then]
+txn_type = "refund"
+confidence = 0.6
+reason = "credit whose text mentions a refund (keyword match, unverified)"
+
+[[rule]]
+id = "default-debit"
+priority = 10
+[rule.when]
+direction = "debit"
+[rule.then]
+txn_type = "expense"
+confidence = 0.7
+reason = "default for a debit with no more specific rule; not individually confirmed"
+
+[[rule]]
+id = "default-credit"
+priority = 10
+[rule.when]
+direction = "credit"
+[rule.then]
+txn_type = "unknown"
+confidence = 0.3
+reason = "a credit could be income, a refund or a self-transfer; needs your confirmation"

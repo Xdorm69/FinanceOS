@@ -70,8 +70,10 @@ All tables carry `created_at`. Derived tables can be truncated and rebuilt from 
 - `counterparties`: `counterparty_key` is an HMAC of the UPI ID/name using a local secret, so the same payee groups together without raw identifiers appearing in logs or reports. User gives it a friendly alias ("Mess", "Roommate").
 
 **Decision layer (append-only)**
-- `decisions`: id, transaction_id, field (`txn_type` | `category`), value, `source` (user | user_rule | system_rule | fallback), rule_id, confidence, reason (human-readable), created_at, superseded_by.
-- `rules`: id, owner (system | user), priority, match (description regex, counterparty, amount range, direction), outputs (txn_type, category, merchant), enabled. Rules are stored as data (YAML seed files + DB), not hard-coded.
+- `decisions`: id, **raw_id**, field (`txn_type` | `category`), value, `source` (user | user_rule), created_at, superseded_by. *(M3. Revised in ADR 0005: only USER decisions are stored. System decisions are recomputed on every rebuild and recorded on the derived row as rule id, confidence and reason. Decisions point at `raw_id`, which never changes, so they survive any rebuild.)*
+- Rules are data: system rules ship as TOML in `src/finance_core/classify/rules/` (stdlib `tomllib`, no extra dependency); user rules are added in M3. *(Originally planned as YAML; see ADR 0005.)*
+
+**Built in M2 (supersedes the `counterparties` sketch above):** `counterparties(key, display_name, is_self)` is user-owned data, not derived. `is_self` marks your own accounts. `transactions` carries `type_rule_id`, `type_confidence`, `type_reason`, `needs_review`.
 
 **Finance layer**
 - `income_sources`: id, name, kind (allowance | salary | internship | freelance | other), expected_amount, expected_day, counterparty_key. Credits matching a source are "regular income"; other credits are "occasional" or refunds.
@@ -176,7 +178,7 @@ finance-os/
     privacy/       redaction, hmac keys
   src/finance_api/ FastAPI routers, auth
   src/finance_cli/ Typer commands
-  rules/           seed system rules (YAML)
+  (seed rules live in src/finance_core/classify/rules/*.toml)
   tests/           unit, golden, synthetic fixtures
   workflows/       exported n8n JSON (no secrets)
   dashboard/       later

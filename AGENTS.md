@@ -31,12 +31,12 @@ Import bank-statement CSVs, classify each transaction (expense, income, refund, 
 
 - `finance_core` is framework-free typed Python. API, CLI, and n8n contain no business logic.
 - Money is **integer paise**. No floats.
-- Layers: raw (immutable) → derived (rebuildable) → decisions (append-only). A rebuild must never lose a user correction.
+- Layers: raw (immutable) → derived (rebuildable) → user decisions (append-only). A rebuild must never lose a user correction. System decisions are recomputed, not stored (ADR 0005).
 - Precedence: user decision on transaction > user rule > system rule > fallback (`unknown` / `Uncategorized`, `needs_review=true`).
 - Classify transaction **type** before **category**. Never treat every debit as an expense or every credit as income.
 - Low confidence means flag for review, not a guess.
 - Bank-specific parsing lives only in `ingest/parsers/` behind `BankParser`.
-- Rules are data (YAML plus DB), not hard-coded branches.
+- Rules are data (TOML files in `classify/rules/`, plus user rules in the DB from M3), not hard-coded branches.
 - Keep SQL portable (SQLite now, PostgreSQL later). Schema changes only via Alembic migrations.
 - n8n is orchestration only; exported workflows in `workflows/` contain no secrets.
 
@@ -56,10 +56,12 @@ account:  uv run finance account add <label> --bank <bank>
           uv run finance account list
 import:   uv run finance import <file> --account <label> [--dry-run]
 inspect:  uv run python -m finance_core.ingest.inspect_statement <file>   # privacy-safe summary
-
-# Planned (not built yet):
-# rebuild:  finance rebuild   (arrives with M2, when derived tables exist)
+rebuild:  uv run finance rebuild            # re-derive transactions from raw; safe any time
+payees:   uv run finance counterparty list  # shows names: private, do not paste
+          uv run finance counterparty mark-self <key-prefix>   # then: finance rebuild
 ```
+
+Never print or log payee names, narrations or reference numbers from agent code; only `counterparty list` may show names, and only to the owner.
 
 Data lives in `data/` (override with `FINANCE_DATA_DIR`): `finance.db` and `raw/<sha256>.csv`.
 
@@ -70,7 +72,7 @@ docs/              ARCHITECTURE.md, ROADMAP.md, adr/
 src/finance_core/  domain/ ingest/ classify/ analytics/ storage/ privacy/
 src/finance_api/   FastAPI routers, auth
 src/finance_cli/   Typer commands
-rules/             seed system rules (YAML)
+(seed rules)         src/finance_core/classify/rules/*.toml
 tests/             unit/, golden/, fixtures/ (synthetic only)
 workflows/         n8n exports
 data/              gitignored
