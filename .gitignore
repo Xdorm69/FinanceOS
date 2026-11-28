@@ -1,1 +1,33 @@
+# --- Personal financial data: must never be committed ---
 data/
+*.csv
+*.xls
+*.xlsx
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+exports/
+.env
+.env.*
+!.env.example
+
+# Synthetic test fixtures are the only CSVs allowed in the repo
+!tests/fixtures/**/*.csv
+
+# --- Python / tooling ---
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# --- Node (future dashboard) ---
+node_modules/
+.next/

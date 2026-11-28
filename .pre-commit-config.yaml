@@ -1,0 +1,18 @@
+repos:
+  - repo: local
+    hooks:
+      - id: no-personal-data
+        name: block personal financial data
+        entry: python scripts/check_no_personal_data.py
+        language: system
+        pass_filenames: true
+      - id: ruff
+        name: ruff lint
+        entry: uv run ruff check
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --check
+        language: system
+        types: [python]

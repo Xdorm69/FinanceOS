@@ -42,15 +42,19 @@ Import bank-statement CSVs, classify each transaction (expense, income, refund, 
 
 ## Setup and commands
 
-Fill in during M0 and keep accurate.
+Keep accurate. Run everything through `uv run`.
 
 ```
-install:  TBD (e.g. uv sync)
-test:     pytest
-lint:     ruff check . && ruff format --check .
-types:    mypy src
-import:   finance import <file> --account <label> [--dry-run]
-rebuild:  finance rebuild
+install:  uv sync
+hooks:    uv run pre-commit install        # once per clone
+test:     uv run pytest
+lint:     uv run ruff check . && uv run ruff format --check .
+types:    uv run mypy
+guard:    python scripts/check_no_personal_data.py $(git ls-files)
+
+# Planned (not built yet):
+# import:   finance import <file> --account <label> [--dry-run]
+# rebuild:  finance rebuild
 ```
 
 ## Layout
